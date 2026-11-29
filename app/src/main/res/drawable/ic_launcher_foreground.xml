@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App-Symbol: aufgeschlagene Seite mit Pfeil nach rechts -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Seite -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,30 L64,30 L74,40 L74,78 L36,78 Z" />
+    <!-- Eselsohr -->
+    <path
+        android:fillColor="#B8CCE8"
+        android:pathData="M64,30 L64,40 L74,40 Z" />
+    <!-- Pfeil -->
+    <path
+        android:fillColor="#1E4D8C"
+        android:pathData="M44,51 L58,51 L58,45 L68,54 L58,63 L58,57 L44,57 Z" />
+</vector>

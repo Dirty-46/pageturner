@@ -1,0 +1,80 @@
+# Baut bei jedem Push auf "main" die APK und lädt sie hoch:
+#  - als Artifact (Actions → Lauf → "Artifacts")
+#  - als GitHub-Release (Releases → neueste → PageTurner.apk)
+#
+# Sind die Signing-Secrets gesetzt (siehe README), wird eine signierte Release-APK gebaut.
+# Sonst eine Debug-APK.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # erlaubt manuelles Starten im Actions-Tab
+
+permissions:
+  contents: write # nötig, um Releases anzulegen
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4
+
+      - name: Java 17 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Gradle einrichten (mit Cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Signatur-Schlüssel vorbereiten
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Keine Signing-Secrets gesetzt – es wird eine Debug-APK gebaut. Updates erfordern dann jedes Mal Deinstallieren (siehe README)."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Release-APK bauen (signiert)
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk PageTurner.apk
+
+      - name: Debug-APK bauen
+        if: steps.signing.outputs.signed != 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk PageTurner.apk
+
+      - name: APK als Artifact hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: PageTurner-apk
+          path: PageTurner.apk
+
+      - name: GitHub-Release anlegen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: PageTurner Build ${{ github.run_number }}
+          body: |
+            Automatisch gebaut aus Commit ${{ github.sha }}.
+            ${{ steps.signing.outputs.signed == 'true' && 'Signierte Release-APK.' || 'Debug-APK (keine Signing-Secrets gesetzt).' }}
+          files: PageTurner.apk
+          make_latest: true

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nur das Fenster-Grundthema; die eigentlichen Farben setzt Compose (ui/Theme.kt). -->
+    <style name="Theme.PageTurner" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
