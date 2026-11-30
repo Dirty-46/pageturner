@@ -1,5 +1,11 @@
 package app.pageturner.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +48,7 @@ fun TestScreen(
     onBack: () -> Unit,
 ) {
     var lastResult by remember { mutableStateOf<String?>(null) }
+    val log by HidKeyboard.log.collectAsState()
 
     Scaffold(
         topBar = {
@@ -74,7 +81,9 @@ fun TestScreen(
                 columns = GridCells.Adaptive(minSize = 140.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1.4f),
             ) {
                 items(KeyAction.entries) { key ->
                     FilledTonalButton(
@@ -88,6 +97,27 @@ fun TestScreen(
                     ) {
                         Text(key.label, textAlign = TextAlign.Center)
                     }
+                }
+            }
+
+            // ---------- Diagnose-Protokoll ----------
+            Text(
+                "Protokoll (neueste oben)",
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+            )
+            LazyColumn(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                    .padding(8.dp),
+            ) {
+                if (log.isEmpty()) {
+                    item { Text("Noch keine Einträge.", style = MaterialTheme.typography.bodySmall) }
+                }
+                items(log) { line ->
+                    Text(line, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
                 }
             }
         }

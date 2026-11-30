@@ -166,7 +166,7 @@ object HidKeyboard {
         if (_state.value.status != Status.READY) return
         val address = AppSettings.lastDeviceAddress ?: return
         val device = bondedDevices().firstOrNull { it.address == address } ?: return
-        Log.i(TAG, "Automatisch neu verbinden mit ${device.name}")
+        log("Automatisch neu verbinden mit ${device.name}")
         connect(device)
     }
 
@@ -174,30 +174,39 @@ object HidKeyboard {
 
     /** Sendet einen Tastendruck. Gibt false zurück, wenn kein Reader verbunden ist. */
     fun sendKey(key: KeyAction): Boolean {
-        val hid = hidDevice ?: return false
-        val device = connectedDevice ?: return false
+        val hid = hidDevice
+        val device = connectedDevice
+        if (hid == null || device == null) {
+            log("${key.label}: nicht gesendet – kein Reader verbunden")
+            return false
+        }
 
         sendExecutor.execute {
             try {
-                when (key.kind) {
+                // sendReport() meldet true, wenn Android den Report an den Bluetooth-Stack übergeben hat.
+                val (downOk, upOk) = when (key.kind) {
                     KeyAction.Kind.KEYBOARD -> {
                         val down = ByteArray(HidDescriptor.KEYBOARD_REPORT_SIZE)
                         down[0] = key.modifier.toByte()
                         down[2] = key.code.toByte()
-                        hid.sendReport(device, HidDescriptor.ID_KEYBOARD, down)
+                        val d = hid.sendReport(device, HidDescriptor.ID_KEYBOARD, down)
                         Thread.sleep(KEY_HOLD_MS)
                         // Alles 0 = alle Tasten losgelassen
-                        hid.sendReport(device, HidDescriptor.ID_KEYBOARD, ByteArray(HidDescriptor.KEYBOARD_REPORT_SIZE))
+                        val u = hid.sendReport(device, HidDescriptor.ID_KEYBOARD, ByteArray(HidDescriptor.KEYBOARD_REPORT_SIZE))
+                        d to u
                     }
                     KeyAction.Kind.CONSUMER -> {
                         val down = byteArrayOf((key.code and 0xFF).toByte(), (key.code shr 8).toByte())
-                        hid.sendReport(device, HidDescriptor.ID_CONSUMER, down)
+                        val d = hid.sendReport(device, HidDescriptor.ID_CONSUMER, down)
                         Thread.sleep(KEY_HOLD_MS)
-                        hid.sendReport(device, HidDescriptor.ID_CONSUMER, ByteArray(HidDescriptor.CONSUMER_REPORT_SIZE))
+                        val u = hid.sendReport(device, HidDescriptor.ID_CONSUMER, ByteArray(HidDescriptor.CONSUMER_REPORT_SIZE))
+                        d to u
                     }
                 }
+                log("${key.label}: drücken ${okText(downOk)}, loslassen ${okText(upOk)}")
             } catch (e: Exception) {
                 Log.w(TAG, "Senden fehlgeschlagen", e)
+                log("${key.label}: FEHLER ${e.javaClass.simpleName}: ${e.message}")
             }
         }
         return true
@@ -241,7 +250,7 @@ object HidKeyboard {
     private val hidCallback = object : BluetoothHidDevice.Callback() {
 
         override fun onAppStatusChanged(pluggedDevice: BluetoothDevice?, registered: Boolean) {
-            Log.i(TAG, "onAppStatusChanged registered=$registered device=$pluggedDevice")
+            log("Als Tastatur registriert: ${if (registered) "ja" else "NEIN"}")
             if (registered) {
                 setStatus(Status.READY)
                 // Android schlägt manchmal schon selbst ein Gerät vor ("plugged device").
@@ -257,7 +266,7 @@ object HidKeyboard {
         }
 
         override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
-            Log.i(TAG, "onConnectionStateChanged ${device.address} state=$state")
+            log("Verbindung ${device.name ?: device.address}: ${stateText(state)}")
             when (state) {
                 BluetoothProfile.STATE_CONNECTED -> {
                     connectedDevice = device
@@ -288,8 +297,47 @@ object HidKeyboard {
 
         /** Der Reader will etwas setzen (z. B. LEDs) – wir bestätigen einfach. */
         override fun onSetReport(device: BluetoothDevice, type: Byte, id: Byte, data: ByteArray) {
+            log("Reader: SetReport id=$id")
             hidDevice?.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS)
         }
+
+        /** Der Reader schaltet zwischen "Report"- (1) und einfachem "Boot"-Modus (0) um. */
+        override fun onSetProtocol(device: BluetoothDevice, protocol: Byte) {
+            log("Reader: Protokoll = ${if (protocol.toInt() == 0) "BOOT" else "REPORT"} ($protocol)")
+        }
+
+        /** Daten vom Reader, z. B. Caps-Lock-LED. Kommen sie an, liest der Reader unser Gerät aktiv. */
+        override fun onInterruptData(device: BluetoothDevice, reportId: Byte, data: ByteArray) {
+            log("Reader: Daten id=$reportId ${data.joinToString(" ") { "%02X".format(it) }}")
+        }
+
+        override fun onVirtualCableUnplug(device: BluetoothDevice) {
+            log("Reader: Kopplung aufgehoben (virtual cable unplug)")
+        }
+    }
+
+    // ------------------------------------------------------------------ Diagnose-Protokoll
+
+    private val _log = MutableStateFlow<List<String>>(emptyList())
+    /** Die letzten Ereignisse, neueste zuerst – wird im Testmodus angezeigt. */
+    val log: StateFlow<List<String>> = _log.asStateFlow()
+
+    private val timeFormat = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.GERMANY)
+
+    fun log(message: String) {
+        Log.i(TAG, message)
+        val line = "${timeFormat.format(java.util.Date())}  $message"
+        _log.update { (listOf(line) + it).take(40) }
+    }
+
+    private fun okText(ok: Boolean) = if (ok) "OK" else "ABGELEHNT"
+
+    private fun stateText(state: Int) = when (state) {
+        BluetoothProfile.STATE_CONNECTED -> "verbunden"
+        BluetoothProfile.STATE_CONNECTING -> "verbinde"
+        BluetoothProfile.STATE_DISCONNECTING -> "trenne"
+        BluetoothProfile.STATE_DISCONNECTED -> "getrennt"
+        else -> "Status $state"
     }
 
     // ------------------------------------------------------------------ Hilfsfunktionen
