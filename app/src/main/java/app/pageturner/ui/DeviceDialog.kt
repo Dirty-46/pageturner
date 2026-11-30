@@ -35,6 +35,7 @@ import app.pageturner.HidKeyboard
 fun DeviceDialog(
     state: HidKeyboard.State,
     loadDevices: () -> List<BluetoothDevice>,
+    ble: Boolean,
     onConnect: (BluetoothDevice) -> Unit,
     onDisconnect: () -> Unit,
     onMakeDiscoverable: () -> Unit,
@@ -61,11 +62,17 @@ fun DeviceDialog(
                     }
                 } else {
                     OutlinedButton(onClick = onMakeDiscoverable, modifier = Modifier.fillMaxWidth()) {
-                        Text("Handy sichtbar machen (2 Min.)")
+                        Text(if (ble) "Erneut sichtbar machen" else "Handy sichtbar machen (2 Min.)")
                     }
                     Text(
-                        "Neu koppeln: Handy sichtbar machen, dann am Reader unter " +
-                            "Einstellungen → Bluetooth nach Geräten suchen.",
+                        if (ble) {
+                            "Modus Bluetooth LE: Das Handy ist automatisch sichtbar, solange kein Reader " +
+                                "verbunden ist. Am Reader unter Einstellungen → Bluetooth suchen, das Handy " +
+                                "auswählen und die Kopplungsanfrage auf dem Handy bestätigen."
+                        } else {
+                            "Neu koppeln: Handy sichtbar machen, dann am Reader unter " +
+                                "Einstellungen → Bluetooth nach Geräten suchen."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

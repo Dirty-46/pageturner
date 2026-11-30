@@ -49,6 +49,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTest: () -> Unit) {
     val volumeKeys by AppSettings.volumeKeys.collectAsState()
     val keepScreenOn by AppSettings.keepScreenOn.collectAsState()
     val showOnLock by AppSettings.showOnLockScreen.collectAsState()
+    val useBle by AppSettings.useBle.collectAsState()
 
     Scaffold(
         topBar = {
@@ -80,6 +81,14 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTest: () -> Unit) {
 
             HorizontalDivider()
 
+            SwitchRow(
+                title = "Bluetooth LE (empfohlen)",
+                description = "An: Handy meldet sich wie eine gekaufte Umblätter-Fernbedienung " +
+                    "(nötig für PocketBook). Aus: klassische Bluetooth-Tastatur. " +
+                    "Nach dem Umschalten am Reader neu koppeln.",
+                checked = useBle,
+                onChange = AppSettings::setUseBle,
+            )
             SwitchRow(
                 title = "Lautstärketasten",
                 description = "Lauter = Weiter, Leiser = Zurück. Funktioniert auch bei " +

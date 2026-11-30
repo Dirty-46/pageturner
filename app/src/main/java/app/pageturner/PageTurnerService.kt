@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /**
@@ -109,6 +110,10 @@ class PageTurnerService : Service() {
                 getSystemService(NotificationManager::class.java)
                     .notify(NOTIFICATION_ID, buildNotification(state))
             }
+        }
+        // Verbindungsart (BLE/klassisch) geändert → Bluetooth-Teil neu starten.
+        scope.launch {
+            AppSettings.useBle.drop(1).collect { HidKeyboard.restart(this@PageTurnerService) }
         }
         // Lautstärketasten an- oder abschalten, je nach Einstellung.
         scope.launch {

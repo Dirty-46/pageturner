@@ -115,18 +115,36 @@ Unter **Actions → (Lauf) → Artifacts** liegt die APK zusätzlich als ZIP-Dat
 
 ## 4. Kopplung mit dem PocketBook
 
-Die Kopplung startest du **am Reader**, das Handy muss dabei sichtbar sein.
+PageTurner meldet sich standardmäßig als **Bluetooth-LE-Tastatur** (wie eine gekaufte
+Umblätter-Fernbedienung). Als klassische Bluetooth-Tastatur erschien es beim Test nicht unter
+*Tastenkonfiguration → Bluetooth-Steuerung* („Keine Bluetooth-Tasten“) – deshalb BLE.
 
-1. In PageTurner oben auf **Verbinden** → **Handy sichtbar machen (2 Min.)** → Zulassen.
+**Vorher (nur einmal, falls schon einmal gekoppelt):** alte Kopplung auf **beiden** Seiten löschen.
+- Handy: Einstellungen → Verbindungen → Bluetooth → ⚙ neben dem PocketBook → **Entkoppeln**
+- Reader: Einstellungen → Bluetooth → das Handy antippen → **Entfernen/Vergessen**
+- Andere Bluetooth-Tastatur-Apps beenden oder deinstallieren.
+
+**Koppeln** – die Kopplung startest du **am Reader**:
+
+1. PageTurner öffnen. Solange kein Reader verbunden ist, ist das Handy automatisch sichtbar
+   (im Testmodus-Protokoll steht „Sichtbar als BLE-Tastatur“).
 2. Am PocketBook: **Einstellungen → Bluetooth** → Bluetooth an → **nach Geräten suchen**.
 3. In der Liste dein Handy auswählen (Name wie unter Handy-Einstellungen → Telefoninfo,
    z. B. „Galaxy Z Flip7“).
-4. Auf beiden Geräten die Kopplung bestätigen (ggf. erscheint ein Code, einfach bestätigen).
-5. Oben in PageTurner steht jetzt grün **der Name des Readers**. Fertig!
+4. Auf dem Handy erscheint eine **Kopplungsanfrage** (evtl. als Benachrichtigung) → **Koppeln**.
+5. Oben in PageTurner steht jetzt grün **der Name des Readers**.
+6. Am Reader: **Einstellungen → Tastenkonfiguration → EPUB, FB2 und andere → Bluetooth-Steuerung**
+   → **Taste hinzufügen** → wenn der Reader auf einen Tastendruck wartet, in PageTurner im
+   **Testmodus** „Pfeil rechts →“ antippen und „Nächste Seite“ zuweisen. Ebenso „Pfeil links ←“
+   für „Vorherige Seite“. Für PDFs dasselbe unter **PDF und DjVu**.
 
-**Später:** PageTurner merkt sich den Reader. Beim Öffnen der App wird automatisch neu
-verbunden. Klappt das nicht, **Verbinden** tippen und den Reader in der Liste
-„Gekoppelte Geräte“ antippen. Alternativ am Reader in der Bluetooth-Liste das Handy antippen.
+**Später:** PageTurner merkt sich den Reader. Ist er nicht verbunden, macht sich das Handy
+automatisch sichtbar, und der Reader verbindet sich normalerweise von selbst neu
+(sonst am Reader in der Bluetooth-Liste das Handy antippen).
+
+Falls nötig, gibt es unter ⚙ den Schalter **„Bluetooth LE“**. Ausgeschaltet meldet sich das
+Handy als klassische Bluetooth-Tastatur (dann über **Verbinden → Handy sichtbar machen**
+koppeln). Nach jedem Umschalten neu koppeln.
 
 **Die Verbindung bleibt bestehen**, wenn der Bildschirm ausgeht oder du das Handy zuklappst.
 Ein Hintergrund-Dienst hält sie, erkennbar an der Benachrichtigung „PageTurner“.
@@ -159,7 +177,8 @@ Reader auf keine Taste, lohnt sich dort ein Blick. Dann im Testmodus erneut prob
 | Problem | Lösung |
 |---|---|
 | **„Nicht als Tastatur registriert …“** | Eine andere App belegt die Bluetooth-Tastatur-Funktion. Diese App beenden (Stopp erzwingen), dann in der PageTurner-Benachrichtigung **Beenden** tippen und PageTurner neu öffnen. |
-| Reader findet das Handy nicht | In PageTurner **Handy sichtbar machen** tippen und innerhalb von 2 Minuten am Reader suchen. |
+| Reader findet das Handy nicht | In PageTurner **Verbinden → Erneut sichtbar machen** tippen und am Reader neu suchen. Im Testmodus-Protokoll muss „Sichtbar als BLE-Tastatur“ stehen. |
+| Reader zeigt „Keine Bluetooth-Tasten“ | Der Reader hat das Handy über klassisches Bluetooth gekoppelt. Unter ⚙ „Bluetooth LE“ einschalten, Kopplung auf beiden Seiten löschen und neu koppeln (Abschnitt 4). |
 | Reader verbindet sich nicht / bricht ab | Reader **von anderen Bluetooth-Geräten trennen** (z. B. Kopfhörer). Viele Reader können nur ein Gerät gleichzeitig. |
 | Hat früher funktioniert, jetzt nicht mehr | **Entkoppeln und neu koppeln:** Am Handy (Einstellungen → Verbindungen → Bluetooth → ⚙ beim Reader → Entkoppeln) **und** am Reader das jeweils andere Gerät entfernen. Dann ab Schritt 4 neu koppeln. |
 | Immer noch nicht | **Beide Geräte neu starten** und Bluetooth aus/an schalten. |

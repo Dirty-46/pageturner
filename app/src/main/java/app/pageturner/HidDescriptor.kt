@@ -76,5 +76,23 @@ object HidDescriptor {
         0xC0,             // End Collection
     )
 
+    /** Report-ID, unter der eine Taste gesendet wird. */
+    fun reportId(key: KeyAction): Int =
+        if (key.kind == KeyAction.Kind.KEYBOARD) ID_KEYBOARD else ID_CONSUMER
+
+    /** Datenpaket "Taste gedrückt" (ohne Report-ID-Byte). */
+    fun pressReport(key: KeyAction): ByteArray = when (key.kind) {
+        KeyAction.Kind.KEYBOARD -> ByteArray(KEYBOARD_REPORT_SIZE).also {
+            it[0] = key.modifier.toByte()
+            it[2] = key.code.toByte()
+        }
+        KeyAction.Kind.CONSUMER -> byteArrayOf((key.code and 0xFF).toByte(), (key.code shr 8).toByte())
+    }
+
+    /** Datenpaket "alle Tasten losgelassen" (nur Nullen). */
+    fun releaseReport(key: KeyAction): ByteArray = ByteArray(
+        if (key.kind == KeyAction.Kind.KEYBOARD) KEYBOARD_REPORT_SIZE else CONSUMER_REPORT_SIZE,
+    )
+
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
 }

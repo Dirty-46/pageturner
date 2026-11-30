@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
                 val keepScreenOn by AppSettings.keepScreenOn.collectAsState()
                 val showOnLock by AppSettings.showOnLockScreen.collectAsState()
                 val hasPermissions by permissionsGranted
+                val useBle by AppSettings.useBle.collectAsState()
 
                 var screen by rememberSaveable { mutableStateOf(Screen.MAIN) }
                 var showDevices by rememberSaveable { mutableStateOf(false) }
@@ -106,7 +107,10 @@ class MainActivity : ComponentActivity() {
                         loadDevices = { HidKeyboard.bondedDevices() },
                         onConnect = { device: BluetoothDevice -> HidKeyboard.connect(device) },
                         onDisconnect = { HidKeyboard.disconnect() },
-                        onMakeDiscoverable = { makeDiscoverable() },
+                        ble = useBle,
+                        onMakeDiscoverable = {
+                            if (useBle) HidKeyboard.makeVisible() else makeDiscoverable()
+                        },
                         onEnableBluetooth = { enableBluetooth() },
                         onDismiss = { showDevices = false },
                     )

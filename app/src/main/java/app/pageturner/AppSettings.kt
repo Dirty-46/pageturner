@@ -33,6 +33,10 @@ object AppSettings {
     /** App auch über dem Sperrbildschirm anzeigen (praktisch fürs Außendisplay). */
     val showOnLockScreen: StateFlow<Boolean> = _showOnLockScreen.asStateFlow()
 
+    private val _useBle = MutableStateFlow(true)
+    /** true = Bluetooth LE (wie gekaufte Fernbedienungen), false = klassisches Bluetooth. */
+    val useBle: StateFlow<Boolean> = _useBle.asStateFlow()
+
     /** MAC-Adresse des zuletzt verbundenen Geräts (für automatisches Neuverbinden). */
     var lastDeviceAddress: String?
         get() = prefs.getString(KEY_LAST_DEVICE, null)
@@ -46,6 +50,12 @@ object AppSettings {
         _volumeKeys.value = prefs.getBoolean(KEY_VOLUME, true)
         _keepScreenOn.value = prefs.getBoolean(KEY_SCREEN_ON, false)
         _showOnLockScreen.value = prefs.getBoolean(KEY_LOCK_SCREEN, true)
+        _useBle.value = prefs.getBoolean(KEY_USE_BLE, true)
+    }
+
+    fun setUseBle(enabled: Boolean) {
+        _useBle.value = enabled
+        prefs.edit { putBoolean(KEY_USE_BLE, enabled) }
     }
 
     fun setNextKey(key: KeyAction) {
@@ -78,5 +88,6 @@ object AppSettings {
     private const val KEY_VOLUME = "volume_keys"
     private const val KEY_SCREEN_ON = "keep_screen_on"
     private const val KEY_LOCK_SCREEN = "show_on_lock_screen"
+    private const val KEY_USE_BLE = "use_ble"
     private const val KEY_LAST_DEVICE = "last_device"
 }
